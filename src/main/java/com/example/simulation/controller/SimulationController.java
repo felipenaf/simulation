@@ -29,14 +29,14 @@ import java.util.Optional;
 @RequestMapping("/simulations")
 public class SimulationController {
     private final SimulationService simulationService;
-    private final SimulationExporterFactory exportadorFactory;
+    private final SimulationExporterFactory exporterFactory;
 
     public SimulationController(
         SimulationService simulationService,
-        SimulationExporterFactory exportadorFactory
+        SimulationExporterFactory exporterFactory
     ) {
         this.simulationService = simulationService;
-        this.exportadorFactory = exportadorFactory;
+        this.exporterFactory = exporterFactory;
     }
 
     @PostMapping("/customers/{customerId}")
@@ -44,10 +44,10 @@ public class SimulationController {
         @PathVariable Long customerId,
         @RequestBody
         @Valid
-        @Size(min = 1, max = 5, message = "A lista deve conter entre 1 e 5 simulações")
+        @Size(min = 1, max = 5)
         List<@Valid SimulationRequest> requests
     ) {
-        log.info("Criando {} simulações para o customer {}", requests.size(), customerId);
+        log.info("Creating {} simulations to the customer {}", requests.size(), customerId);
 
         try {
             List<SimulationResponse> response = simulationService.save(customerId, requests);
@@ -75,27 +75,27 @@ public class SimulationController {
         @PathVariable Long customerId,
 
         @RequestParam(defaultValue = "JSON")
-        ExportFormat formato,
+        ExportFormat format,
 
         @RequestParam(defaultValue = "1")
         @Min(value = 1)
-        int pagina,
+        int page,
 
-        @RequestParam(name = "quantidade_por_pagina", defaultValue = "10")
+        @RequestParam(name = "quantity_per_page", defaultValue = "10")
         @Min(value = 1)
         @Max(value = 100)
-        int quantidadePorPagina
+        int quantityPerPage
     ) {
         try {
             Page<SimulationResponse> simulations = simulationService.findByCustomerId(
                 customerId,
                 // The pagination index starts on zero
-                PageRequest.of(pagina - 1, quantidadePorPagina)
+                PageRequest.of(page - 1, quantityPerPage)
             );
 
-            return switch (formato) {
+            return switch (format) {
                 case JSON -> ResponseEntity.ok(PageResponse.from(simulations));
-                case CSV, TXT -> montaRespostaExportacao(simulations, customerId, formato);
+                case CSV, TXT -> buildExportResponse(simulations, customerId, format);
             };
         } catch (CustomerNotFoundException e) {
             log.error(e.getMessage());
@@ -112,25 +112,25 @@ public class SimulationController {
         }
     }
 
-    private ResponseEntity<byte[]> montaRespostaExportacao(
+    private ResponseEntity<byte[]> buildExportResponse(
         Page<SimulationResponse> simulations,
         Long customerId,
-        ExportFormat formato
+        ExportFormat format
     ) throws IOException {
-        Optional<SimulationExporter> resultado = exportadorFactory.find(formato);
+        Optional<SimulationExporter> result = exporterFactory.find(format);
 
-        if (resultado.isEmpty()) {
+        if (result.isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
 
-        SimulationExporter exportador = resultado.get();
+        SimulationExporter exporter = result.get();
 
         return ResponseEntity.ok()
-            .contentType(MediaType.parseMediaType(exportador.contentType()))
+            .contentType(MediaType.parseMediaType(exporter.contentType()))
             .header(
                 HttpHeaders.CONTENT_DISPOSITION,
-                "attachment; filename=\"" + exportador.filename(customerId) + "\""
+                "attachment; filename=\"" + exporter.filename(customerId) + "\""
             )
-            .body(exportador.export(simulations.getContent()));
+            .body(exporter.export(simulations.getContent()));
     }
 }

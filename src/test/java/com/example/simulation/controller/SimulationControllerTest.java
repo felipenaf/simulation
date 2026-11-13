@@ -60,11 +60,11 @@ class SimulationControllerTest {
         mockMvc.perform(get("/simulations/customers/1"))
             // Validações
             .andExpect(status().isOk())
-            .andExpect(content().string(org.hamcrest.Matchers.containsString("valorSolicitado")))
-            .andExpect(content().string(org.hamcrest.Matchers.containsString("dataHora")))
-            .andExpect(content().string(org.hamcrest.Matchers.containsString("valorGarantia")))
-            .andExpect(content().string(org.hamcrest.Matchers.containsString("quantidadeMeses")))
-            .andExpect(content().string(org.hamcrest.Matchers.containsString("taxaJurosMensal")));
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("amount")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("dateTime")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("assuranceAmount")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("months")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("interestRate")));
 
         // Valida se a chamada feita ao service foi exatamente essa
         verify(simulationService).findByCustomerId(1L, PageRequest.of(0, 10));
@@ -86,12 +86,12 @@ class SimulationControllerTest {
         when(exportadorFactory.find(eq(ExportFormat.CSV)))
             .thenReturn(Optional.of(new SimulationExporterCsv()));
 
-        mockMvc.perform(get("/simulations/customers/1?formato=CSV&pagina=1"))
+        mockMvc.perform(get("/simulations/customers/1?format=CSV&page=1"))
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith("text/csv"))
             .andExpect(content().string(
                 org.hamcrest.Matchers.startsWith(
-                    "dataHora;valorSolicitado;valorGarantia;quantidadeMeses;taxaJurosMensal"
+                    "dateTime;amount;assuranceAmount;months;interestRate"
                 )
             ))
             .andExpect(content().string(
@@ -119,12 +119,12 @@ class SimulationControllerTest {
         when(exportadorFactory.find(eq(ExportFormat.TXT)))
             .thenReturn(Optional.of(new SimulationExporterTxt(new SimulationExporterCsv())));
 
-        mockMvc.perform(get("/simulations/customers/1?formato=TXT&pagina=1"))
+        mockMvc.perform(get("/simulations/customers/1?format=TXT&page=1"))
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith("text/plain"))
             .andExpect(content().string(
                 org.hamcrest.Matchers.startsWith(
-                    "dataHora;valorSolicitado;valorGarantia;quantidadeMeses;taxaJurosMensal"
+                    "dateTime;amount;assuranceAmount;months;interestRate"
                 )
             ))
             .andExpect(content().string(
@@ -154,10 +154,10 @@ class SimulationControllerTest {
                 simulations.size()
             ));
 
-        mockMvc.perform(get("/simulations/customers/1?pagina=1&quantidade_por_pagina=2"))
+        mockMvc.perform(get("/simulations/customers/1?page=1&quantity_per_page=2"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.content[0].dataHora").isNotEmpty())
-            .andExpect(jsonPath("$.content[1].dataHora").isNotEmpty())
+            .andExpect(jsonPath("$.content[0].dateTime").isNotEmpty())
+            .andExpect(jsonPath("$.content[1].dateTime").isNotEmpty())
             .andExpect(jsonPath("$.pageNumber").value(1))
             .andExpect(jsonPath("$.pageSize").value(2))
             .andExpect(jsonPath("$.totalPages").value(5))
@@ -209,9 +209,9 @@ class SimulationControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
             )
             .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.[0].dataHora").isNotEmpty())
-            .andExpect(jsonPath("$.[1].dataHora").isNotEmpty())
-            .andExpect(jsonPath("$.[2].dataHora").isNotEmpty());
+            .andExpect(jsonPath("$.[0].dateTime").isNotEmpty())
+            .andExpect(jsonPath("$.[1].dateTime").isNotEmpty())
+            .andExpect(jsonPath("$.[2].dateTime").isNotEmpty());
 
         verify(simulationService).save(1L, requests);
     }

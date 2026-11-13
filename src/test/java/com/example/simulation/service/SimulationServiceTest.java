@@ -75,7 +75,7 @@ public class SimulationServiceTest {
             simulationService.save(1L, requests);
 
         assertEquals(1, response.size());
-        assertEquals(new BigDecimal("30000"), response.getFirst().valorSolicitado());
+        assertEquals(new BigDecimal("30000"), response.getFirst().amount());
 
         verify(customerRepository).findById(1L);
         verify(simulationRepository).saveAll(anyList());
@@ -113,9 +113,9 @@ public class SimulationServiceTest {
         List<SimulationResponse> response = simulationService.save(1L, requests);
 
         assertEquals(3, response.size());
-        assertEquals(new BigDecimal("30000"), response.get(0).valorSolicitado());
-        assertEquals(new BigDecimal("30001"), response.get(1).valorSolicitado());
-        assertEquals(new BigDecimal("30002"), response.get(2).valorSolicitado());
+        assertEquals(new BigDecimal("30000"), response.get(0).amount());
+        assertEquals(new BigDecimal("30001"), response.get(1).amount());
+        assertEquals(new BigDecimal("30002"), response.get(2).amount());
 
         verify(customerRepository).findById(1L);
         verify(simulationRepository).saveAll(simulationsCaptor.capture());
@@ -174,9 +174,9 @@ public class SimulationServiceTest {
 
         assertNotNull(response);
         assertEquals(3, response.size());
-        assertEquals(new BigDecimal("30000"), response.get(0).valorSolicitado());
-        assertEquals(new BigDecimal("30001"), response.get(1).valorSolicitado());
-        assertEquals(new BigDecimal("30002"), response.get(2).valorSolicitado());
+        assertEquals(new BigDecimal("30000"), response.get(0).amount());
+        assertEquals(new BigDecimal("30001"), response.get(1).amount());
+        assertEquals(new BigDecimal("30002"), response.get(2).amount());
 
         verify(customerRepository).findById(1L);
         verify(simulationRepository).saveAll(anyList());
@@ -264,8 +264,8 @@ public class SimulationServiceTest {
         );
 
         assertEquals(5, response.getTotalPages());
-        assertEquals(new BigDecimal("30000"), response.getContent().get(0).valorSolicitado());
-        assertEquals(new BigDecimal("30001"), response.getContent().get(1).valorSolicitado());
+        assertEquals(new BigDecimal("30000"), response.getContent().get(0).amount());
+        assertEquals(new BigDecimal("30001"), response.getContent().get(1).amount());
 
         verify(customerRepository).findById(1L);
         verify(simulationRepository).findByCustomer(customer, pageable);

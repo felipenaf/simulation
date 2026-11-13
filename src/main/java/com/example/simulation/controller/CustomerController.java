@@ -75,7 +75,7 @@ public class CustomerController {
         @Min(value = 1)
         int pagina,
 
-        @RequestParam(name = "quantidade_por_pagina", defaultValue = "10")
+        @RequestParam(name = "quantity_per_page", defaultValue = "10")
         @Min(value = 1)
         @Max(value = 100)
         int quantidadePorPagina

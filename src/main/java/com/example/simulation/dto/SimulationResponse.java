@@ -8,19 +8,19 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @JsonPropertyOrder({
-    "dataHora",
-    "valorSolicitado",
-    "valorGarantia",
-    "quantidadeMeses",
-    "taxaJurosMensal"
+    "dateTime",
+    "amount",
+    "assuranceAmount",
+    "months",
+    "interestRate"
 })
 public record SimulationResponse(
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    LocalDateTime dataHora,
-    BigDecimal valorSolicitado,
-    BigDecimal valorGarantia,
-    Integer quantidadeMeses,
-    BigDecimal taxaJurosMensal
+    LocalDateTime dateTime,
+    BigDecimal amount,
+    BigDecimal assuranceAmount,
+    Integer months,
+    BigDecimal interestRate
 ) {
     public static SimulationResponse from(Simulation simulation) {
         return new SimulationResponse(
