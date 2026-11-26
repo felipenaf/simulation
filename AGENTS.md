@@ -43,7 +43,7 @@ Spring Boot REST API for customer records and credit/financial simulations (Braz
 ## Known gaps / beware before changing
 - `SimulationServiceImpl.calculateInstallment(...)` is a stub returning `null`; do not assume real installment math exists.
 - `@ValidCPF` exists but is not yet applied to DTO fields; CPF is only checked with `@Size`/`@NotBlank` plus normalization.
-- `CustomerServiceImpl.calculaNomesCustomersParaCidadeEstado(...)` has a TODO to move logic into the repository.
+- `CustomerServiceImpl.calculateCustomerNamesForCityAndState(...)` has a TODO to move logic into the repository.
 - `SimulationExporterTxt` delegates to the CSV exporter; CSV uses `;` separators via Jackson CSV.
 - `target/` is build output and `.idea/` is IDE state — do not edit. An empty stray `https:/repo.maven.apache.org/maven2` directory exists at the repo root (artifact of a bad download command).
-- Tests assert exact Portuguese validation messages; changing DTO validation messages requires updating corresponding tests.
+- Tests assert exact Bean Validation messages (default English text, e.g. `must not be blank`); changing DTO validation messages requires updating corresponding tests.
