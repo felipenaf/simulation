@@ -42,7 +42,7 @@ public class CustomerServiceTest {
     @Captor
     private ArgumentCaptor<Customer> customerCaptor;
 
-    private CustomerRequest criarRequest() {
+    private CustomerRequest createRequest() {
         CustomerRequest.AddressRequest address = new CustomerRequest.AddressRequest(
             "Rua das Flores",
             123,
@@ -55,11 +55,11 @@ public class CustomerServiceTest {
         return new CustomerRequest("12345678900", "Felipe Ferreira", address);
     }
 
-    private Customer criarCustomer(Long id) {
+    private Customer createCustomer(Long id) {
         Address address = Address.builder()
-            .street("Rua Antiga")
+            .street("Older St.")
             .number(10)
-            .neighborhood("Bairro Antigo")
+            .neighborhood("Older Neighborhood")
             .postalCode("11111-111")
             .city("Santos")
             .state(State.PA)
@@ -75,7 +75,7 @@ public class CustomerServiceTest {
 
     @Test
     void shouldSaveCustomer() {
-        CustomerRequest request = criarRequest();
+        CustomerRequest request = createRequest();
 
         when(customerRepository.findByCpf(request.cpf()))
             .thenReturn(Optional.empty());
@@ -91,22 +91,22 @@ public class CustomerServiceTest {
         // Ensure that only one call was made
         assertEquals(1, customerCaptor.getAllValues().size());
 
-        Customer salvo = customerCaptor.getValue();
+        Customer saved = customerCaptor.getValue();
 
-        assertEquals(request.cpf(), salvo.getCpf());
-        assertEquals(request.name(), salvo.getName());
+        assertEquals(request.cpf(), saved.getCpf());
+        assertEquals(request.name(), saved.getName());
 
-        assertEquals(request.address().street(), salvo.getAddress().getStreet());
-        assertEquals(request.address().number(), salvo.getAddress().getNumber());
-        assertEquals(request.address().neighborhood(), salvo.getAddress().getNeighborhood());
-        assertEquals(request.address().postalCode(), salvo.getAddress().getPostalCode());
-        assertEquals(request.address().city(), salvo.getAddress().getCity());
-        assertEquals(request.address().state(), salvo.getAddress().getState());
+        assertEquals(request.address().street(), saved.getAddress().getStreet());
+        assertEquals(request.address().number(), saved.getAddress().getNumber());
+        assertEquals(request.address().neighborhood(), saved.getAddress().getNeighborhood());
+        assertEquals(request.address().postalCode(), saved.getAddress().getPostalCode());
+        assertEquals(request.address().city(), saved.getAddress().getCity());
+        assertEquals(request.address().state(), saved.getAddress().getState());
     }
 
     @Test
     void shouldReturnCorrectResponseWhenSavingCustomer() {
-        CustomerRequest request = criarRequest();
+        CustomerRequest request = createRequest();
         when(customerRepository.findByCpf(request.cpf())).thenReturn(Optional.empty());
 
         CustomerResponse response = customerService.save(request);
@@ -123,7 +123,7 @@ public class CustomerServiceTest {
 
     @Test
     void shouldThrowCpfAlreadyRegisteredExceptionWhenSavingCustomer() {
-        CustomerRequest request = criarRequest();
+        CustomerRequest request = createRequest();
 
         when(customerRepository.findByCpf(request.cpf()))
             .thenReturn(Optional.of(Customer.builder().cpf(request.cpf()).build()));
@@ -148,7 +148,7 @@ public class CustomerServiceTest {
 
     @Test
     void shouldRetrieveCustomer() {
-        Customer customer = criarCustomer(1L);
+        Customer customer = createCustomer(1L);
 
         when(customerRepository.findById(1L))
             .thenReturn(Optional.of(customer));
@@ -191,7 +191,7 @@ public class CustomerServiceTest {
     @Test
     void shouldRetrieveCustomers() {
         List<Customer> customers = IntStream.range(0, 2)
-            .mapToObj(i -> criarCustomer((long) i)).toList();
+            .mapToObj(i -> createCustomer((long) i)).toList();
 
         when(customerRepository.findAll(PageRequest.of(0, 2)))
             .thenReturn(new PageImpl<>(customers));
@@ -266,10 +266,10 @@ public class CustomerServiceTest {
 
     @Test
     void shouldUpdateAllFieldsOnPatch() {
-        Customer existente = criarCustomer(1L);
+        Customer existing = createCustomer(1L);
 
         when(customerRepository.findById(1L))
-            .thenReturn(Optional.of(existente));
+            .thenReturn(Optional.of(existing));
 
         when(customerRepository.findByCpf("12345678900"))
             .thenReturn(Optional.empty());
@@ -284,14 +284,14 @@ public class CustomerServiceTest {
 
         assertNotNull(response);
 
-        assertEquals("12345678900", existente.getCpf());
-        assertEquals("João da Silva", existente.getName());
-        assertEquals("Rua das Flores", existente.getAddress().getStreet());
-        assertEquals(123, existente.getAddress().getNumber());
-        assertEquals("Centro", existente.getAddress().getNeighborhood());
-        assertEquals("13000000", existente.getAddress().getPostalCode());
-        assertEquals("Campinas", existente.getAddress().getCity());
-        assertEquals(State.SP, existente.getAddress().getState());
+        assertEquals("12345678900", existing.getCpf());
+        assertEquals("João da Silva", existing.getName());
+        assertEquals("Rua das Flores", existing.getAddress().getStreet());
+        assertEquals(123, existing.getAddress().getNumber());
+        assertEquals("Centro", existing.getAddress().getNeighborhood());
+        assertEquals("13000000", existing.getAddress().getPostalCode());
+        assertEquals("Campinas", existing.getAddress().getCity());
+        assertEquals(State.SP, existing.getAddress().getState());
 
         assertEquals("12345678900", response.cpf());
         assertEquals("João da Silva", response.name());
@@ -299,64 +299,64 @@ public class CustomerServiceTest {
 
     @Test
     void shouldUpdateOnlyNameOnPatch() {
-        Customer existente = criarCustomer(1L);
+        Customer existing = createCustomer(1L);
 
         when(customerRepository.findById(1L))
-            .thenReturn(Optional.of(existente));
+            .thenReturn(Optional.of(existing));
 
-        CustomerPatchRequest request = new CustomerPatchRequest(null, "Novo Nome", null);
+        CustomerPatchRequest request = new CustomerPatchRequest(null, "New Name", null);
 
         customerService.patch(1L, request);
 
-        assertEquals("Novo Nome", existente.getName());
-        assertEquals("11111111111", existente.getCpf());
-        assertEquals("Rua Antiga", existente.getAddress().getStreet());
-        assertEquals("Santos", existente.getAddress().getCity());
+        assertEquals("New Name", existing.getName());
+        assertEquals("11111111111", existing.getCpf());
+        assertEquals("Older St.", existing.getAddress().getStreet());
+        assertEquals("Santos", existing.getAddress().getCity());
     }
 
     @Test
     void shouldKeepPreviousValuesWhenAllFieldsAreNullOnUpdate() {
-        Customer existente = criarCustomer(1L);
+        Customer existing = createCustomer(1L);
 
         when(customerRepository.findById(1L))
-            .thenReturn(Optional.of(existente));
+            .thenReturn(Optional.of(existing));
 
         customerService.patch(1L, new CustomerPatchRequest(null, null, null));
 
-        assertEquals("11111111111", existente.getCpf());
-        assertEquals("Felipe Antigo", existente.getName());
-        assertEquals("Rua Antiga", existente.getAddress().getStreet());
+        assertEquals("11111111111", existing.getCpf());
+        assertEquals("Felipe Antigo", existing.getName());
+        assertEquals("Older St.", existing.getAddress().getStreet());
 
         verify(customerRepository, never()).findByCpf(any());
     }
 
     @Test
     void shouldAllowUpdateWithSameCustomerCpfOnPatch() {
-        Customer existente = criarCustomer(1L);
+        Customer existing = createCustomer(1L);
 
         when(customerRepository.findById(1L))
-            .thenReturn(Optional.of(existente));
+            .thenReturn(Optional.of(existing));
 
         when(customerRepository.findByCpf("11111111111"))
-            .thenReturn(Optional.of(existente));
+            .thenReturn(Optional.of(existing));
 
         CustomerPatchRequest request = new CustomerPatchRequest("11111111111", null, null);
 
         CustomerResponse response = customerService.patch(1L, request);
 
         assertNotNull(response);
-        assertEquals("11111111111", existente.getCpf());
+        assertEquals("11111111111", existing.getCpf());
     }
 
     @Test
     void shouldThrowCpfAlreadyRegisteredExceptionWhenPatching() {
-        Customer existente = criarCustomer(1L);
+        Customer existing = createCustomer(1L);
         when(customerRepository.findById(1L))
-            .thenReturn(Optional.of(existente));
+            .thenReturn(Optional.of(existing));
 
-        Customer outro = criarCustomer(2L);
+        Customer other = createCustomer(2L);
         when(customerRepository.findByCpf("99999999999"))
-            .thenReturn(Optional.of(outro));
+            .thenReturn(Optional.of(other));
 
         CustomerPatchRequest request = new CustomerPatchRequest("99999999999", "Novo Nome", null);
 
@@ -366,17 +366,17 @@ public class CustomerServiceTest {
         );
 
         // The exception occurs before any change
-        assertEquals("11111111111", existente.getCpf());
-        assertEquals("Felipe Antigo", existente.getName());
+        assertEquals("11111111111", existing.getCpf());
+        assertEquals("Felipe Antigo", existing.getName());
     }
 
     @Test
     void shouldUpdateWithPut() {
-        Customer existente = criarCustomer(1L);
-        CustomerRequest request = criarRequest();
+        Customer existing = createCustomer(1L);
+        CustomerRequest request = createRequest();
 
         when(customerRepository.findById(1L))
-            .thenReturn(Optional.of(existente));
+            .thenReturn(Optional.of(existing));
 
         when(customerRepository.findByCpf(request.cpf()))
             .thenReturn(Optional.empty());
@@ -384,14 +384,14 @@ public class CustomerServiceTest {
         CustomerResponse response = customerService.put(1L, request);
 
         assertNotNull(response);
-        assertEquals(request.cpf(), existente.getCpf());
-        assertEquals(request.name(), existente.getName());
-        assertEquals(request.address().street(), existente.getAddress().getStreet());
-        assertEquals(request.address().number(), existente.getAddress().getNumber());
-        assertEquals(request.address().neighborhood(), existente.getAddress().getNeighborhood());
-        assertEquals(request.address().postalCode(), existente.getAddress().getPostalCode());
-        assertEquals(request.address().city(), existente.getAddress().getCity());
-        assertEquals(request.address().state(), existente.getAddress().getState());
+        assertEquals(request.cpf(), existing.getCpf());
+        assertEquals(request.name(), existing.getName());
+        assertEquals(request.address().street(), existing.getAddress().getStreet());
+        assertEquals(request.address().number(), existing.getAddress().getNumber());
+        assertEquals(request.address().neighborhood(), existing.getAddress().getNeighborhood());
+        assertEquals(request.address().postalCode(), existing.getAddress().getPostalCode());
+        assertEquals(request.address().city(), existing.getAddress().getCity());
+        assertEquals(request.address().state(), existing.getAddress().getState());
 
         assertEquals(request.cpf(), response.cpf());
         assertEquals(request.name(), response.name());
@@ -399,7 +399,7 @@ public class CustomerServiceTest {
 
     @Test
     void shouldThrowIllegalArgumentExceptionWhenPuttingWithNullId() {
-        CustomerRequest request = criarRequest();
+        CustomerRequest request = createRequest();
 
         assertThrows(
             IllegalArgumentException.class,
@@ -424,7 +424,7 @@ public class CustomerServiceTest {
         when(customerRepository.findById(99L))
             .thenReturn(Optional.empty());
 
-        CustomerRequest request = criarRequest();
+        CustomerRequest request = createRequest();
 
         assertThrows(
             CustomerNotFoundException.class,
@@ -434,64 +434,64 @@ public class CustomerServiceTest {
 
     @Test
     void shouldAllowUpdateWithSameCustomerCpfOnPut() {
-        Customer existente = criarCustomer(1L);
+        Customer existing = createCustomer(1L);
 
         CustomerRequest request = new CustomerRequest(
             "11111111112",
             "Novo Nome",
-            criarRequest().address()
+            createRequest().address()
         );
 
         when(customerRepository.findById(1L))
-            .thenReturn(Optional.of(existente));
+            .thenReturn(Optional.of(existing));
 
         // The stub must use the same CPF passed to the method under test;
         // in this example it is customerService.put(1L, request).
         when(customerRepository.findByCpf(request.cpf()))
-            .thenReturn(Optional.of(existente));
+            .thenReturn(Optional.of(existing));
 
         CustomerResponse response = customerService.put(1L, request);
 
         assertNotNull(response);
-        assertEquals("Novo Nome", existente.getName());
-        assertEquals("11111111112", existente.getCpf());
+        assertEquals("Novo Nome", existing.getName());
+        assertEquals("11111111112", existing.getCpf());
     }
 
     @Test
     void shouldThrowCpfAlreadyRegisteredExceptionWhenPutting() {
-        Customer existente = criarCustomer(1L);
-        Customer outro = criarCustomer(2L);
+        Customer existing = createCustomer(1L);
+        Customer other = createCustomer(2L);
 
-        CustomerRequest request = criarRequest();
+        CustomerRequest request = createRequest();
         when(customerRepository.findById(1L))
-            .thenReturn(Optional.of(existente));
+            .thenReturn(Optional.of(existing));
 
         when(customerRepository.findByCpf(request.cpf()))
-            .thenReturn(Optional.of(outro));
+            .thenReturn(Optional.of(other));
 
         assertThrows(
             CpfAlreadyAssociatedException.class,
             () -> customerService.put(1L, request)
         );
 
-        assertEquals("11111111111", existente.getCpf());
-        assertEquals("Felipe Antigo", existente.getName());
-        assertEquals("Rua Antiga", existente.getAddress().getStreet());
+        assertEquals("11111111111", existing.getCpf());
+        assertEquals("Felipe Antigo", existing.getName());
+        assertEquals("Older St.", existing.getAddress().getStreet());
     }
 
     @Test
     void shouldDeleteCustomer() {
-        Customer existente = criarCustomer(1L);
+        Customer existing = createCustomer(1L);
 
         when(customerRepository.findById(1L))
-            .thenReturn(Optional.of(existente));
+            .thenReturn(Optional.of(existing));
 
-        when(simulationRepository.findByCustomer(existente, PageRequest.of(0, 1)))
+        when(simulationRepository.findByCustomer(existing, PageRequest.of(0, 1)))
             .thenReturn(Page.empty());
 
         customerService.delete(1L);
 
-        verify(customerRepository).delete(existente);
+        verify(customerRepository).delete(existing);
     }
 
     @Test
@@ -522,15 +522,15 @@ public class CustomerServiceTest {
 
     @Test
     void shouldThrowCustomerHaveSimulationsExceptionWhenDeleting() {
-        Customer existente = criarCustomer(1L);
+        Customer existing = createCustomer(1L);
         // Could be new Simulation() instead of mock(Simulation.class)
-        Page<Simulation> comSimulacao = new PageImpl<>(List.of(mock(Simulation.class)));
+        Page<Simulation> withSimulation = new PageImpl<>(List.of(mock(Simulation.class)));
 
         when(customerRepository.findById(1L))
-            .thenReturn(Optional.of(existente));
+            .thenReturn(Optional.of(existing));
 
-        when(simulationRepository.findByCustomer(existente, PageRequest.of(0, 1)))
-            .thenReturn(comSimulacao);
+        when(simulationRepository.findByCustomer(existing, PageRequest.of(0, 1)))
+            .thenReturn(withSimulation);
 
         assertThrows(
             CustomerHaveSimulationsException.class,
@@ -583,7 +583,7 @@ public class CustomerServiceTest {
 
         List<Customer> customers = List.of(cli1, cli2, cli3);
 
-        List<String> names = customerService.calculaNomesCustomersParaCidadeEstado(
+        List<String> names = customerService.calculateCustomerNamesForCityAndState(
             customers, "Belo Horizonte", State.MG.name()
         );
 

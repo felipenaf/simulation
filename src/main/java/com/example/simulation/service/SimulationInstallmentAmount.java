@@ -7,9 +7,9 @@ import java.time.LocalDate;
 
 @AllArgsConstructor
 public class SimulationInstallmentAmount {
-    private BigDecimal valorAmortizacao;
-    private LocalDate dataVencimento;
-    private BigDecimal valorJuros;
-    private BigDecimal valorTotal;
-    private BigDecimal saldoDevedor;
+    private BigDecimal amortizationAmount;
+    private LocalDate dueDate;
+    private BigDecimal interestAmount;
+    private BigDecimal totalAmount;
+    private BigDecimal outstandingBalance;
 }

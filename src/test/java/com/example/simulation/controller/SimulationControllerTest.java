@@ -38,7 +38,7 @@ class SimulationControllerTest {
     private SimulationService simulationService;
 
     @MockitoBean
-    private SimulationExporterFactory exportadorFactory;
+    private SimulationExporterFactory exporterFactory;
 
     // GET /simulations/customers/{id}
 
@@ -83,7 +83,7 @@ class SimulationControllerTest {
         when(simulationService.findByCustomerId(eq(1L), any(Pageable.class)))
             .thenReturn(new PageImpl<>(List.of(simulation)));
 
-        when(exportadorFactory.find(eq(ExportFormat.CSV)))
+        when(exporterFactory.find(eq(ExportFormat.CSV)))
             .thenReturn(Optional.of(new SimulationExporterCsv()));
 
         mockMvc.perform(get("/simulations/customers/1?format=CSV&page=1"))
@@ -116,7 +116,7 @@ class SimulationControllerTest {
         when(simulationService.findByCustomerId(eq(1L), any(Pageable.class)))
             .thenReturn(new PageImpl<>(List.of(simulation)));
 
-        when(exportadorFactory.find(eq(ExportFormat.TXT)))
+        when(exporterFactory.find(eq(ExportFormat.TXT)))
             .thenReturn(Optional.of(new SimulationExporterTxt(new SimulationExporterCsv())));
 
         mockMvc.perform(get("/simulations/customers/1?format=TXT&page=1"))

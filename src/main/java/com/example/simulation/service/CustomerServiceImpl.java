@@ -170,28 +170,28 @@ public class CustomerServiceImpl implements CustomerService {
             throw new IllegalArgumentException("request cannot be null");
         }
 
-        Customer customerExistente = customerRepository.findById(id)
+        Customer existingCustomer = customerRepository.findById(id)
             .orElseThrow(() ->
                 new CustomerNotFoundException("Customer not found: " + id)
             );
 
         customerRepository.findByCpf(request.cpf())
             // When the id is different, keep it in the list
-            .filter(customerCpf -> !customerCpf.getId().equals(customerExistente.getId()))
-            .ifPresent(customerCpf -> {
+            .filter(customerWithCpf -> !customerWithCpf.getId().equals(existingCustomer.getId()))
+            .ifPresent(customerWithCpf -> {
                 throw new CpfAlreadyAssociatedException("CPF already registered");
             });
 
-        customerExistente.setCpf(request.cpf());
-        customerExistente.setName(request.name());
-        customerExistente.getAddress().setStreet(request.address().street());
-        customerExistente.getAddress().setNumber(request.address().number());
-        customerExistente.getAddress().setNeighborhood(request.address().neighborhood());
-        customerExistente.getAddress().setPostalCode(request.address().postalCode());
-        customerExistente.getAddress().setCity(request.address().city());
-        customerExistente.getAddress().setState(request.address().state());
+        existingCustomer.setCpf(request.cpf());
+        existingCustomer.setName(request.name());
+        existingCustomer.getAddress().setStreet(request.address().street());
+        existingCustomer.getAddress().setNumber(request.address().number());
+        existingCustomer.getAddress().setNeighborhood(request.address().neighborhood());
+        existingCustomer.getAddress().setPostalCode(request.address().postalCode());
+        existingCustomer.getAddress().setCity(request.address().city());
+        existingCustomer.getAddress().setState(request.address().state());
 
-        return CustomerResponse.from(customerExistente);
+        return CustomerResponse.from(existingCustomer);
     }
 
     @Override
@@ -201,16 +201,16 @@ public class CustomerServiceImpl implements CustomerService {
             throw new IllegalArgumentException("id cannot be null");
         }
 
-        Customer customerExistente = customerRepository.findById(id)
+        Customer existingCustomer = customerRepository.findById(id)
             .orElseThrow(() ->
                 new CustomerNotFoundException("Customer not found: " + id)
             );
 
-        if (!simulationRepository.findByCustomer(customerExistente, PageRequest.of(0, 1)).isEmpty()) {
+        if (!simulationRepository.findByCustomer(existingCustomer, PageRequest.of(0, 1)).isEmpty()) {
             throw new CustomerHaveSimulationsException("Customer cannot be removed because it has associated simulations");
         }
 
-        customerRepository.delete(customerExistente);
+        customerRepository.delete(existingCustomer);
     }
 
     /**
@@ -218,18 +218,18 @@ public class CustomerServiceImpl implements CustomerService {
      * Calculates a list with the names of the customers who live in a given city and state.
      *
      * @param customers customers used as the basis for the calculation
-     * @param cidade city of the customers to be retrieved
-     * @param estado state of the city of the customers to be retrieved
+     * @param city city of the customers to be retrieved
+     * @param state state of the city of the customers to be retrieved
      * @return a list with the names of the customers from the provided list who live in the given city and state
      */
-    public List<String> calculaNomesCustomersParaCidadeEstado(
+    public List<String> calculateCustomerNamesForCityAndState(
         List<Customer> customers,
-        String cidade,
-        String estado
+        String city,
+        String state
     ) {
         return customers.stream()
-            .filter(customer -> customer.getAddress().getCity().equals(cidade))
-            .filter(customer -> customer.getAddress().getState().equals(State.valueOf(estado)))
+            .filter(customer -> customer.getAddress().getCity().equals(city))
+            .filter(customer -> customer.getAddress().getState().equals(State.valueOf(state)))
             .map(Customer::getName)
             .toList();
     }
