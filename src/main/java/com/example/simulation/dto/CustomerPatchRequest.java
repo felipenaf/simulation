@@ -6,10 +6,10 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 public record CustomerPatchRequest(
-    @Size(min = 11, max = 11, message = "CPF deve ter 11 caracteres")
+    @Size(min = 11, max = 11)
     String cpf,
 
-    @Size(max = 150, message = "Nome deve ter no máximo 150 caracteres")
+    @Size(max = 150)
     String name,
 
     @Valid
@@ -21,19 +21,19 @@ public record CustomerPatchRequest(
     }
 
     public record AddressRequest(
-        @Size(max = 150, message = "Rua deve ter no máximo 150 caracteres")
+        @Size(max = 150)
         String street,
 
-        @Positive(message = "Número deve ser positivo")
+        @Positive
         Integer number,
 
-        @Size(max = 100, message = "Bairro deve ter no máximo 100 caracteres")
+        @Size(max = 100)
         String neighborhood,
 
-        @Size(min = 8, max = 8, message = "CEP deve conter exatamente 8 caracteres")
+        @Size(min = 8, max = 8)
         String postalCode,
 
-        @Size(max = 100, message = "Cidade deve ter no máximo 100 caracteres")
+        @Size(max = 100)
         String city,
 
         State state

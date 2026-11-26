@@ -29,7 +29,7 @@ public class CustomerController {
 
     @PostMapping
     public ResponseEntity<?> save(@Valid @RequestBody CustomerRequest request){
-        log.info("Novo customer: {}", request.toString());
+        log.info("New customer: {}", request.toString());
 
         try {
             CustomerResponse response = customerService.save(request);
@@ -42,7 +42,7 @@ public class CustomerController {
                 .status(HttpStatus.CONFLICT)
                 .body(new ErrorResponse(e.getMessage()));
         } catch (Exception e) {
-            log.error("Erro ao criar novo customer: {}", request, e);
+            log.error("Error on customer creation: {}", request, e);
 
             return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -61,7 +61,7 @@ public class CustomerController {
                 .status(HttpStatus.NOT_FOUND)
                 .build();
         } catch (Exception e) {
-            log.error("Erro ao obter o customer: {}", id, e);
+            log.error("Error on customer retrieve: {}", id, e);
 
             return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -73,22 +73,22 @@ public class CustomerController {
     public ResponseEntity<?> findAll(
         @RequestParam(defaultValue = "1")
         @Min(value = 1)
-        int pagina,
+        int page,
 
         @RequestParam(name = "quantity_per_page", defaultValue = "10")
         @Min(value = 1)
         @Max(value = 100)
-        int quantidadePorPagina
+        int quantityPerPage
     ) {
         try {
             Page<CustomerResponse> list = customerService.findAll(
-                // O índice da paginação inicia em zero
-                PageRequest.of(pagina - 1, quantidadePorPagina)
+                // The pagination index starts on zero
+                PageRequest.of(page - 1, quantityPerPage)
             );
 
             return ResponseEntity.ok(PageResponse.from(list));
         } catch (Exception e) {
-            log.error("Erro ao obter lista de customers: ", e);
+            log.error("Error on customers retrieve: ", e);
 
             return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -117,7 +117,7 @@ public class CustomerController {
                 .status(HttpStatus.CONFLICT)
                 .body(new ErrorResponse(e.getMessage()));
         } catch (Exception e) {
-            log.error("Erro ao criar novo customer: {}", request, e);
+            log.error("Error on customer update: {}", request, e);
 
             return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -146,7 +146,7 @@ public class CustomerController {
                 .status(HttpStatus.CONFLICT)
                 .body(new ErrorResponse(e.getMessage()));
         } catch (Exception e) {
-            log.error("Erro ao criar novo customer: {}", request, e);
+            log.error("Error on customer update: {}", request, e);
 
             return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -172,7 +172,7 @@ public class CustomerController {
                 .status(HttpStatus.CONFLICT)
                 .body(new ErrorResponse(e.getMessage()));
         } catch (Exception e) {
-            log.error("Erro ao remover customer: {}", id, e);
+            log.error("Error on customer delete: {}", id, e);
 
             return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
