@@ -10,7 +10,7 @@ public class CpfConstraintValidator implements ConstraintValidator<ValidCPF, Str
         String cpf,
         ConstraintValidatorContext context
     ) {
-        // Campos obrigatórios são tratados por @NotBlank.
+        // Required fields are handled by @NotBlank.
         if (cpf == null || cpf.isBlank()) {
             return true;
         }

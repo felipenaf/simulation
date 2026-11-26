@@ -8,15 +8,15 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 public record CustomerRequest(
-    @NotBlank(message = "CPF inválido")
-    @Size(min = 11, max = 11, message = "CPF deve ter 11 caracteres")
+    @NotBlank
+    @Size(min = 11, max = 11)
     String cpf,
 
-    @NotBlank(message = "Nome inválido")
-    @Size(max = 150, message = "Nome deve ter no máximo 150 caracteres")
+    @NotBlank
+    @Size(max = 150)
     String name,
 
-    @NotNull(message = "Endereço inválido")
+    @NotNull
     @Valid
     AddressRequest address
 ) {
@@ -26,27 +26,27 @@ public record CustomerRequest(
     }
 
     public record AddressRequest(
-        @NotBlank(message = "Rua inválida")
-        @Size(max = 150, message = "Rua deve ter no máximo 150 caracteres")
+        @NotBlank
+        @Size(max = 150)
         String street,
 
-        @NotNull(message = "Número inválido")
-        @Positive(message = "Número deve ser positivo")
+        @NotNull
+        @Positive
         Integer number,
 
-        @NotBlank(message = "Bairro inválido")
-        @Size(max = 100, message = "Bairro deve ter no máximo 100 caracteres")
+        @NotBlank
+        @Size(max = 100)
         String neighborhood,
 
-        @NotBlank(message = "CEP inválido")
-        @Size(min = 8, max = 8, message = "CEP deve conter exatamente 8 caracteres")
+        @NotBlank
+        @Size(min = 8, max = 8)
         String postalCode,
 
-        @NotBlank(message = "Cidade inválida")
-        @Size(max = 100, message = "Cidade deve ter no máximo 100 caracteres")
+        @NotBlank
+        @Size(max = 100)
         String city,
 
-        @NotNull(message = "Estado inválido")
+        @NotNull
         State state
     ) {
         public AddressRequest {

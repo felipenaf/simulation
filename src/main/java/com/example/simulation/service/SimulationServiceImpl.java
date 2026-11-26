@@ -34,16 +34,16 @@ public class SimulationServiceImpl implements SimulationService {
         List<SimulationRequest> requests
     ) {
         if (customerId == null) {
-            throw new IllegalArgumentException("customerId não pode ser null");
+            throw new IllegalArgumentException("customerId cannot be null");
         }
 
         if (requests == null) {
-            throw new IllegalArgumentException("requests não pode ser null");
+            throw new IllegalArgumentException("requests cannot be null");
         }
 
         Customer customer = customerRepository.findById(customerId)
             .orElseThrow(() ->
-                new CustomerNotFoundException("Customer não encontrado")
+                new CustomerNotFoundException("Customer not found")
             );
 
         List<Simulation> simulations = requests.stream()
@@ -71,16 +71,16 @@ public class SimulationServiceImpl implements SimulationService {
         Pageable pageable
     ) {
         if (customerId == null) {
-            throw new IllegalArgumentException("customerId não pode ser null");
+            throw new IllegalArgumentException("customerId cannot be null");
         }
 
         if (pageable == null) {
-            throw new IllegalArgumentException("pageable não pode ser null");
+            throw new IllegalArgumentException("pageable cannot be null");
         }
 
         Customer customer = customerRepository.findById(customerId)
             .orElseThrow(() ->
-                new CustomerNotFoundException("Customer não encontrado")
+                new CustomerNotFoundException("Customer not found")
             );
 
         return simulationRepository
@@ -89,12 +89,12 @@ public class SimulationServiceImpl implements SimulationService {
     }
 
     // TODO
-    //Crie um metodo que calcule a primeira parcela de uma simulação com as seguintes informações:
-    //Data de vencimento: 1 mês após a data da simulação
-    //Valor de amortização: valor solicitado ÷ quantidade de meses
-    //Valor de juros: valor solicitado * taxa de juros
-    //Valor total da parcela: valor de amortização + valor de juros
-    //Saldo devedor: valor solicitado − valor de amortização
+    // Create a method that calculates the first installment of a simulation with the following information:
+    // Due date: 1 month after the simulation date
+    // Amortization amount: requested amount / number of months
+    // Interest amount: requested amount * interest rate
+    // Total installment amount: amortization amount + interest amount
+    // Outstanding balance: requested amount - amortization amount
     public SimulationInstallmentAmount calculateInstallment(Simulation simulation) {
         return null;
     }

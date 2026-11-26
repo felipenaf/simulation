@@ -36,7 +36,7 @@ class CustomerRequestTest {
     }
 
     @Test
-    void deveAceitarRequestValida() {
+    void shouldAcceptValidRequest() {
         var request = new CustomerRequest(
             "12345678903",
             "Felipe Ferreira",
@@ -49,7 +49,7 @@ class CustomerRequestTest {
     }
 
     @Test
-    void deveRejeitarCpfEmBranco() {
+    void shouldRejectBlankCpf() {
         var request = new CustomerRequest(
             "   ",
             "Felipe Ferreira",
@@ -59,12 +59,12 @@ class CustomerRequestTest {
         var violations = validator.validate(request);
 
         assertTrue(violations.stream().anyMatch(
-            v -> v.getMessage().equals("CPF inválido")
+            v -> v.getMessage().equals("must not be blank")
         ));
     }
 
     @Test
-    void deveRejeitarCpfComMaisDe11Digitos() {
+    void shouldRejectCpfWithMoreThan11Digits() {
         var request = new CustomerRequest(
             "123456789101",
             "Felipe Ferreira",
@@ -75,13 +75,13 @@ class CustomerRequestTest {
 
         assertEquals(1, violations.size());
         assertEquals(
-            "CPF deve ter 11 caracteres",
+            "size must be between 11 and 11",
             violations.iterator().next().getMessage()
         );
     }
 
     @Test
-    void deveRejeitarCpfComMenosDe11Digitos() {
+    void shouldRejectCpfWithLessThan11Digits() {
         var request = new CustomerRequest(
             "1234567891",
             "Felipe Ferreira",
@@ -92,13 +92,13 @@ class CustomerRequestTest {
 
         assertEquals(1, violations.size());
         assertEquals(
-            "CPF deve ter 11 caracteres",
+            "size must be between 11 and 11",
             violations.iterator().next().getMessage()
         );
     }
 
     @Test
-    void deveRemoverPontosETracosDoCpf() {
+    void shouldRemoveDotsAndDashesFromCpf() {
         var request = new CustomerRequest(
             "123.456.789-03",
             "Felipe Ferreira",
@@ -109,7 +109,7 @@ class CustomerRequestTest {
     }
 
     @Test
-    void deveManterCpfSemFormatacao() {
+    void shouldKeepCpfWithoutFormatting() {
         var request = new CustomerRequest(
             "12345678903",
             "Felipe Ferreira",
@@ -120,7 +120,7 @@ class CustomerRequestTest {
     }
 
     @Test
-    void devePreservarCpfNulo() {
+    void shouldPreserveNullCpf() {
         var request = new CustomerRequest(
             null,
             "Felipe Ferreira",
@@ -131,7 +131,7 @@ class CustomerRequestTest {
     }
 
     @Test
-    void deveRejeitarNomeEmBranco() {
+    void shouldRejectBlankName() {
         var request = new CustomerRequest(
             "12345678903",
             "",
@@ -142,12 +142,12 @@ class CustomerRequestTest {
 
         assertTrue(
             violations.stream()
-                .anyMatch(v -> v.getMessage().equals("Nome inválido"))
+                .anyMatch(v -> v.getMessage().equals("must not be blank"))
         );
     }
 
     @Test
-    void deveRemoverEspacosDoNome() {
+    void shouldTrimName() {
         var request = new CustomerRequest(
             "12345678903",
             "  Felipe Ferreira  ",
@@ -158,7 +158,7 @@ class CustomerRequestTest {
     }
 
     @Test
-    void deveRejeitarNumeroNulo() {
+    void shouldRejectNullNumber() {
         var address = new CustomerRequest.AddressRequest(
             "Rua das Flores",
             null,
@@ -177,12 +177,12 @@ class CustomerRequestTest {
         var violations = validator.validate(request);
 
         assertTrue(violations.stream().anyMatch(
-            v -> v.getMessage().equals("Número inválido")
+            v -> v.getMessage().equals("must not be null")
         ));
     }
 
     @Test
-    void deveRejeitarNumeroNaoPositivo() {
+    void shouldRejectNonPositiveNumber() {
         CustomerRequest.AddressRequest address = new CustomerRequest.AddressRequest(
             "Rua das Flores",
             0,
@@ -201,12 +201,12 @@ class CustomerRequestTest {
         var violations = validator.validate(request);
 
         assertTrue(violations.stream().anyMatch(
-            v -> v.getMessage().equals("Número deve ser positivo")
+            v -> v.getMessage().equals("must be greater than 0")
         ));
     }
 
     @Test
-    void deveRejeitarEnderecoNulo() {
+    void shouldRejectNullAddress() {
         var request = new CustomerRequest(
             "12345678903",
             "Felipe Ferreira",
@@ -216,12 +216,12 @@ class CustomerRequestTest {
         var violations = validator.validate(request);
 
         assertTrue(violations.stream().anyMatch(
-            v -> v.getMessage().equals("Endereço inválido")
+            v -> v.getMessage().equals("must not be null")
         ));
     }
 
     @Test
-    void deveRemoverEspacosDosCamposDoEndereco() {
+    void shouldTrimAddressFields() {
         var address = new CustomerRequest.AddressRequest(
             "  Rua das Flores  ",
             123,
@@ -238,7 +238,7 @@ class CustomerRequestTest {
     }
 
     @Test
-    void deveRejeitarRuaInvalida() {
+    void shouldRejectInvalidStreet() {
         var address = new CustomerRequest.AddressRequest(
             "",
             123,
@@ -257,12 +257,12 @@ class CustomerRequestTest {
         var violations = validator.validate(request);
 
         assertTrue(violations.stream().anyMatch(
-            v -> v.getMessage().equals("Rua inválida")
+            v -> v.getMessage().equals("must not be blank")
         ));
     }
 
     @Test
-    void deveRejeitarBairroInvalido() {
+    void shouldRejectInvalidNeighborhood() {
         var address = new CustomerRequest.AddressRequest(
             "Rua das Flores",
             123,
@@ -281,12 +281,12 @@ class CustomerRequestTest {
         var violations = validator.validate(request);
 
         assertTrue(violations.stream().anyMatch(
-            v -> v.getMessage().equals("Bairro inválido")
+            v -> v.getMessage().equals("must not be blank")
         ));
     }
 
     @Test
-    void deveRemoverHifenDoCep() {
+    void shouldRemoveHyphenFromPostalCode() {
         var address = new CustomerRequest.AddressRequest(
             "Rua das Flores",
             123,
@@ -306,7 +306,7 @@ class CustomerRequestTest {
     }
 
     @Test
-    void deveRejeitarCepInvalido() {
+    void shouldRejectInvalidPostalCode() {
         var address = new CustomerRequest.AddressRequest(
             "Rua das Flores",
             123,
@@ -325,12 +325,12 @@ class CustomerRequestTest {
         var violations = validator.validate(request);
 
         assertTrue(violations.stream().anyMatch(
-            v -> v.getMessage().equals("CEP deve conter exatamente 8 caracteres")
+            v -> v.getMessage().equals("size must be between 8 and 8")
         ));
     }
 
     @Test
-    void deveRejeitarEstadoInvalido() {
+    void shouldRejectInvalidState() {
         var address = new CustomerRequest.AddressRequest(
             "Rua das Flores",
             123,
@@ -349,7 +349,7 @@ class CustomerRequestTest {
         var violations = validator.validate(request);
 
         assertTrue(violations.stream().anyMatch(
-            v -> v.getMessage().equals("Estado inválido")
+            v -> v.getMessage().equals("must not be null")
         ));
     }
 }

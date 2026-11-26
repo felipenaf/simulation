@@ -25,7 +25,7 @@ class CustomerPatchRequestTest {
     }
 
     @Test
-    void deveRemoverPontosETracosDoCpf() {
+    void shouldRemoveDotsAndDashesFromCpf() {
         var request = new CustomerPatchRequest(
             "123.456.789-03",
             null,
@@ -36,7 +36,7 @@ class CustomerPatchRequestTest {
     }
 
     @Test
-    void deveManterCpfSemFormatacao() {
+    void shouldKeepCpfWithoutFormatting() {
         var request = new CustomerPatchRequest(
             "12345678903",
             null,
@@ -47,7 +47,7 @@ class CustomerPatchRequestTest {
     }
 
     @Test
-    void devePreservarCpfNulo() {
+    void shouldPreserveNullCpf() {
         var request = new CustomerPatchRequest(
             null,
             null,
@@ -58,7 +58,7 @@ class CustomerPatchRequestTest {
     }
 
     @Test
-    void deveRemoverEspacosDoNome() {
+    void shouldTrimName() {
         var request = new CustomerPatchRequest(
             null,
             "  Felipe Ferreira  ",
@@ -69,7 +69,7 @@ class CustomerPatchRequestTest {
     }
 
     @Test
-    void devePreservarNomeNulo() {
+    void shouldPreserveNullName() {
         var request = new CustomerPatchRequest(
             null,
             null,
@@ -80,7 +80,7 @@ class CustomerPatchRequestTest {
     }
 
     @Test
-    void deveRemoverEspacosDosCamposDoEndereco() {
+    void shouldTrimAddressFields() {
         var address = new CustomerPatchRequest.AddressRequest(
             "  Rua das Flores  ",
             null,
@@ -97,7 +97,7 @@ class CustomerPatchRequestTest {
     }
 
     @Test
-    void deveRemoverHifenDoCep() {
+    void shouldRemoveHyphenFromPostalCode() {
         var address = new CustomerPatchRequest.AddressRequest(
             null,
             null,
@@ -111,7 +111,7 @@ class CustomerPatchRequestTest {
     }
 
     @Test
-    void devePreservarCamposDoEnderecoNulos() {
+    void shouldPreserveNullAddressFields() {
         var address = new CustomerPatchRequest.AddressRequest(
             null,
             null,
@@ -130,7 +130,7 @@ class CustomerPatchRequestTest {
     }
 
     @Test
-    void deveAceitarCpfNulo() {
+    void shouldAcceptNullCpf() {
         var request = new CustomerPatchRequest(
             null,
             null,
@@ -141,7 +141,7 @@ class CustomerPatchRequestTest {
     }
 
     @Test
-    void deveRejeitarCpfComMenosDe11Caracteres() {
+    void shouldRejectCpfWithLessThan11Characters() {
         var request = new CustomerPatchRequest(
             "1234567890",
             null,
@@ -151,12 +151,12 @@ class CustomerPatchRequestTest {
         var violations = validator.validate(request);
 
         assertTrue(violations.stream().anyMatch(
-            v -> v.getMessage().equals("CPF deve ter 11 caracteres")
+            v -> v.getMessage().equals("size must be between 11 and 11")
         ));
     }
 
     @Test
-    void deveRejeitarCpfComMaisDe11Caracteres() {
+    void shouldRejectCpfWithMoreThan11Characters() {
         var request = new CustomerPatchRequest(
             "123456789012",
             null,
@@ -166,12 +166,12 @@ class CustomerPatchRequestTest {
         var violations = validator.validate(request);
 
         assertTrue(violations.stream().anyMatch(
-            v -> v.getMessage().equals("CPF deve ter 11 caracteres")
+            v -> v.getMessage().equals("size must be between 11 and 11")
         ));
     }
 
     @Test
-    void deveAceitarNomeNulo() {
+    void shouldAcceptNullName() {
         var request = new CustomerPatchRequest(
             null,
             null,
@@ -182,7 +182,7 @@ class CustomerPatchRequestTest {
     }
 
     @Test
-    void deveRejeitarNomeComMaisDe150Caracteres() {
+    void shouldRejectNameWithMoreThan150Characters() {
         var request = new CustomerPatchRequest(
             null,
             "A".repeat(151),
@@ -192,12 +192,12 @@ class CustomerPatchRequestTest {
         var violations = validator.validate(request);
 
         assertTrue(violations.stream().anyMatch(
-            v -> v.getMessage().equals("Nome deve ter no máximo 150 caracteres")
+            v -> v.getMessage().equals("size must be between 0 and 150")
         ));
     }
 
     @Test
-    void deveAceitarNomeEmBranco() {
+    void shouldAcceptBlankName() {
         var request = new CustomerPatchRequest(
             null,
             "   ",
@@ -208,7 +208,7 @@ class CustomerPatchRequestTest {
     }
 
     @Test
-    void deveRejeitarRuaComMaisDe150Caracteres() {
+    void shouldRejectStreetWithMoreThan150Characters() {
         var address = new CustomerPatchRequest.AddressRequest(
             "A".repeat(151),
             null,
@@ -223,12 +223,12 @@ class CustomerPatchRequestTest {
         );
 
         assertTrue(violations.stream().anyMatch(
-            v -> v.getMessage().equals("Rua deve ter no máximo 150 caracteres")
+            v -> v.getMessage().equals("size must be between 0 and 150")
         ));
     }
 
     @Test
-    void deveRejeitarNumeroNaoPositivo() {
+    void shouldRejectNonPositiveNumber() {
         var address = new CustomerPatchRequest.AddressRequest(
             null,
             0,
@@ -243,12 +243,12 @@ class CustomerPatchRequestTest {
         );
 
         assertTrue(violations.stream().anyMatch(
-            v -> v.getMessage().equals("Número deve ser positivo")
+            v -> v.getMessage().equals("must be greater than 0")
         ));
     }
 
     @Test
-    void deveAceitarNumeroNulo() {
+    void shouldAcceptNullNumber() {
         var address = new CustomerPatchRequest.AddressRequest(
             null,
             null,
@@ -266,7 +266,7 @@ class CustomerPatchRequestTest {
     }
 
     @Test
-    void deveRejeitarBairroComMaisDe100Caracteres() {
+    void shouldRejectNeighborhoodWithMoreThan100Characters() {
         var address = new CustomerPatchRequest.AddressRequest(
             null,
             null,
@@ -281,12 +281,12 @@ class CustomerPatchRequestTest {
         );
 
         assertTrue(violations.stream().anyMatch(
-            v -> v.getMessage().equals("Bairro deve ter no máximo 100 caracteres")
+            v -> v.getMessage().equals("size must be between 0 and 100")
         ));
     }
 
     @Test
-    void deveRejeitarCepComTamanhoIncorreto() {
+    void shouldRejectPostalCodeWithIncorrectLength() {
         var address = new CustomerPatchRequest.AddressRequest(
             null,
             null,
@@ -301,12 +301,12 @@ class CustomerPatchRequestTest {
         );
 
         assertTrue(violations.stream().anyMatch(
-            v -> v.getMessage().equals("CEP deve conter exatamente 8 caracteres")
+            v -> v.getMessage().equals("size must be between 8 and 8")
         ));
     }
 
     @Test
-    void deveRejeitarCidadeComMaisDe100Caracteres() {
+    void shouldRejectCityWithMoreThan100Characters() {
         var address = new CustomerPatchRequest.AddressRequest(
             null,
             null,
@@ -321,12 +321,12 @@ class CustomerPatchRequestTest {
         );
 
         assertTrue(violations.stream().anyMatch(
-            v -> v.getMessage().equals("Cidade deve ter no máximo 100 caracteres")
+            v -> v.getMessage().equals("size must be between 0 and 100")
         ));
     }
 
     @Test
-    void deveAceitarRequisicaoPatchVazia() {
+    void shouldAcceptEmptyPatchRequest() {
         var request = new CustomerPatchRequest(
             null,
             null,

@@ -43,7 +43,7 @@ class SimulationControllerTest {
     // GET /simulations/customers/{id}
 
     @Test
-    void deveListarSimulacoesEmJson() throws Exception {
+    void shouldListSimulationsAsJson() throws Exception {
         SimulationResponse simulation = new SimulationResponse(
             LocalDateTime.of(2024, 6, 15, 10, 30, 26),
             new BigDecimal("300000.00"),
@@ -52,13 +52,13 @@ class SimulationControllerTest {
             new BigDecimal("2.00")
         );
 
-        // Cria o service e mocka o retorno
+        // Create the service and mock its return
         when(simulationService.findByCustomerId(eq(1L), any(Pageable.class)))
             .thenReturn(new PageImpl<>(List.of(simulation)));
 
-        // Chamada http
+        // HTTP call
         mockMvc.perform(get("/simulations/customers/1"))
-            // Validações
+            // Assertions
             .andExpect(status().isOk())
             .andExpect(content().string(org.hamcrest.Matchers.containsString("amount")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("dateTime")))
@@ -66,12 +66,12 @@ class SimulationControllerTest {
             .andExpect(content().string(org.hamcrest.Matchers.containsString("months")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("interestRate")));
 
-        // Valida se a chamada feita ao service foi exatamente essa
+        // Verify that the exact service call was made
         verify(simulationService).findByCustomerId(1L, PageRequest.of(0, 10));
     }
 
     @Test
-    void deveListarSimulacoesEmCsv() throws Exception {
+    void shouldListSimulationsAsCsv() throws Exception {
         SimulationResponse simulation = new SimulationResponse(
             LocalDateTime.of(2026, 10, 15, 14, 13, 23),
             new BigDecimal("300000.01"),
@@ -104,7 +104,7 @@ class SimulationControllerTest {
     }
 
     @Test
-    void deveListarSimulacoesEmTxt() throws Exception {
+    void shouldListSimulationsAsTxt() throws Exception {
         SimulationResponse simulation = new SimulationResponse(
             LocalDateTime.of(2026, 10, 15, 14, 13, 23),
             new BigDecimal("300000.01"),
@@ -137,7 +137,7 @@ class SimulationControllerTest {
     }
 
     @Test
-    void deveListarSimulacoesPaginada() throws Exception {
+    void shouldListSimulationsPaginated() throws Exception {
         List<SimulationResponse> simulations = IntStream.range(0, 10)
             .mapToObj(i -> new SimulationResponse(
                 LocalDateTime.of(2024, 6, 15, 10, 30, 26).plusDays(i),
@@ -167,9 +167,9 @@ class SimulationControllerTest {
     }
 
     @Test
-    void deveRetornarNotFoundEmCasoDeCustomerNaoExisteNoGet() throws Exception {
+    void shouldReturnNotFoundWhenCustomerDoesNotExistOnGet() throws Exception {
         when(simulationService.findByCustomerId(eq(1L), any(Pageable.class)))
-            .thenThrow(new CustomerNotFoundException("Customer não encontrado"));
+            .thenThrow(new CustomerNotFoundException("Customer not found"));
 
         mockMvc.perform(get("/simulations/customers/1"))
             .andExpect(status().isNotFound());
@@ -180,7 +180,7 @@ class SimulationControllerTest {
     // POST /simulations/customers/{id}
 
     @Test
-    void deveCadastrarSimulacoes() throws Exception {
+    void shouldCreateSimulations() throws Exception {
         List<SimulationResponse> simulations = IntStream.range(0, 3)
             .mapToObj(i -> new SimulationResponse(
                 LocalDateTime.of(2024, 6, 15, 10, 30, 26).plusDays(i),
@@ -217,7 +217,7 @@ class SimulationControllerTest {
     }
 
     @Test
-    void deveRetornarNotFoundEmCasoDeCustomerNaoExisteNoPost() throws Exception {
+    void shouldReturnNotFoundWhenCustomerDoesNotExistOnPost() throws Exception {
         List<SimulationRequest> requests = IntStream.range(0, 5)
             .mapToObj(i -> new SimulationRequest(
                 new BigDecimal("300000.00").add(new BigDecimal(i)),
@@ -228,7 +228,7 @@ class SimulationControllerTest {
             .toList();
 
         when(simulationService.save(eq(1L), anyList()))
-            .thenThrow(new CustomerNotFoundException("Customer não encontrado"));
+            .thenThrow(new CustomerNotFoundException("Customer not found"));
 
         mockMvc.perform(post("/simulations/customers/1")
             .content(new ObjectMapper().writeValueAsString(requests))

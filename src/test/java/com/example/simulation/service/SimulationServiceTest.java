@@ -43,7 +43,7 @@ public class SimulationServiceTest {
     private ArgumentCaptor<List<Simulation>> simulationsCaptor;
 
     @Test
-    void deveCadastrarSimulacao() {
+    void shouldSaveSimulation() {
         List<SimulationRequest> requests = IntStream.range(0, 1)
             .mapToObj(i -> new SimulationRequest(
                 new BigDecimal("30000").add(new BigDecimal(i)),
@@ -82,7 +82,7 @@ public class SimulationServiceTest {
     }
 
     @Test
-    void deveCadastrarSimulacoes() {
+    void shouldSaveSimulations() {
         List<SimulationRequest> requests = IntStream.range(0, 3)
             .mapToObj(i -> new SimulationRequest(
                 new BigDecimal("30000").add(new BigDecimal(i)),
@@ -143,7 +143,7 @@ public class SimulationServiceTest {
     }
 
     @Test
-    void deveCadastrarSimulacoesSimples() {
+    void shouldSaveSimpleSimulations() {
         Customer customer = new Customer();
         List<SimulationRequest> requests = IntStream.range(0, 3)
             .mapToObj(i -> new SimulationRequest(
@@ -183,7 +183,7 @@ public class SimulationServiceTest {
     }
 
     @Test
-    void deveLancarCustomerNaoEncontradoExceptionAoCadastrarSimulacao() {
+    void shouldThrowCustomerNotFoundExceptionWhenSavingSimulation() {
         List<SimulationRequest> requests = IntStream.range(0, 1)
             .mapToObj(i -> new SimulationRequest(
                 new BigDecimal("30000").add(new BigDecimal(i)),
@@ -204,7 +204,7 @@ public class SimulationServiceTest {
     }
 
     @Test
-    void deveLancarCustomerNaoEncontradoExceptionAoCadastrarSimulacaoComRequestsVazio() {
+    void shouldThrowCustomerNotFoundExceptionWhenSavingSimulationWithEmptyRequests() {
         when(customerRepository.findById(1L))
             .thenReturn(Optional.empty());
 
@@ -217,7 +217,7 @@ public class SimulationServiceTest {
     }
 
     @Test
-    void deveLancarIllegalArgumentExceptionAoCadastrarSimulacaoComRequestsNull() {
+    void shouldThrowIllegalArgumentExceptionWhenSavingSimulationWithNullRequests() {
         assertThrows(
             IllegalArgumentException.class,
             () -> simulationService.save(1L, null)
@@ -225,7 +225,7 @@ public class SimulationServiceTest {
     }
 
     @Test
-    void deveLancarIllegalArgumentExceptionAoCadastrarSimulacaoComCustomerIdNull() {
+    void shouldThrowIllegalArgumentExceptionWhenSavingSimulationWithNullCustomerId() {
         assertThrows(
             IllegalArgumentException.class,
             () -> simulationService.save(null, List.of())
@@ -233,7 +233,7 @@ public class SimulationServiceTest {
     }
 
     @Test
-    void deveConsultarSimulacoes() {
+    void shouldRetrieveSimulations() {
         Customer customer = new Customer();
         List<Simulation> simulations = IntStream.range(0, 10)
             .mapToObj(i ->
@@ -272,7 +272,7 @@ public class SimulationServiceTest {
     }
 
     @Test
-    void deveRetornarListaVaziaAoConsultarSimulacoes() {
+    void shouldReturnEmptyListWhenRetrievingSimulations() {
         Customer customer = new Customer();
 
         when(customerRepository.findById(1L))
@@ -303,7 +303,7 @@ public class SimulationServiceTest {
     }
 
     @Test
-    void deveLancarCustomerNaoEncontradoExceptionAoConsultarSimulacao() {
+    void shouldThrowCustomerNotFoundExceptionWhenRetrievingSimulations() {
         assertThrows(
             CustomerNotFoundException.class,
             () -> simulationService.findByCustomerId(1L, PageRequest.of(0, 10))
@@ -311,7 +311,7 @@ public class SimulationServiceTest {
     }
 
     @Test
-    void deveLancarIllegalArgumentExceptionAoConsultarSimulacaoComPageableNull() {
+    void shouldThrowIllegalArgumentExceptionWhenRetrievingSimulationsWithNullPageable() {
         assertThrows(
             IllegalArgumentException.class,
             () -> simulationService.findByCustomerId(1L, null)
@@ -319,7 +319,7 @@ public class SimulationServiceTest {
     }
 
     @Test
-    void deveLancarIllegalArgumentExceptionAoConsultarSimulacaoComCustomerIdNull() {
+    void shouldThrowIllegalArgumentExceptionWhenRetrievingSimulationsWithNullCustomerId() {
         assertThrows(
             IllegalArgumentException.class,
             () -> simulationService.findByCustomerId(null, PageRequest.of(0, 10))

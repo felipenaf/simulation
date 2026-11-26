@@ -74,7 +74,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveSalvarCustomer() {
+    void shouldSaveCustomer() {
         CustomerRequest request = criarRequest();
 
         when(customerRepository.findByCpf(request.cpf()))
@@ -84,11 +84,11 @@ public class CustomerServiceTest {
 
         assertNotNull(response);
 
-        // Aqui está sendo interceptado o objeto Customer que é criado dentro
-        // da função save do CustomerService e enviado ao repository e não tenho acesso.
+        // The Customer object created inside CustomerService.save and sent to the
+        // repository is captured here.
         verify(customerRepository).save(customerCaptor.capture());
 
-        // Garante que apenas uma chamada foi feita
+        // Ensure that only one call was made
         assertEquals(1, customerCaptor.getAllValues().size());
 
         Customer salvo = customerCaptor.getValue();
@@ -105,7 +105,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveRetornarResponseCorretoAoSalvarCustomer() {
+    void shouldReturnCorrectResponseWhenSavingCustomer() {
         CustomerRequest request = criarRequest();
         when(customerRepository.findByCpf(request.cpf())).thenReturn(Optional.empty());
 
@@ -122,7 +122,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveLancarCpfJaCadastradoExceptionAoSalvarCustomer() {
+    void shouldThrowCpfAlreadyRegisteredExceptionWhenSavingCustomer() {
         CustomerRequest request = criarRequest();
 
         when(customerRepository.findByCpf(request.cpf()))
@@ -133,13 +133,13 @@ public class CustomerServiceTest {
             () -> customerService.save(request)
         );
 
-        assertEquals("CPF já cadastrado", ex.getMessage());
+        assertEquals("CPF already registered", ex.getMessage());
 
         verify(customerRepository, never()).save(any(Customer.class));
     }
 
     @Test
-    void deveLancarIllegalArgumentExceptionAoSalvarCustomerComRequestNull() {
+    void shouldThrowIllegalArgumentExceptionWhenSavingCustomerWithNullRequest() {
         assertThrows(
             IllegalArgumentException.class,
             () -> customerService.save(null)
@@ -147,7 +147,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveConsultarCustomer() {
+    void shouldRetrieveCustomer() {
         Customer customer = criarCustomer(1L);
 
         when(customerRepository.findById(1L))
@@ -169,7 +169,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveLancarCustomerNaoEncontradoExceptionAoConsultarCustomer() {
+    void shouldThrowCustomerNotFoundExceptionWhenRetrievingCustomer() {
         when(customerRepository.findById(1L)).thenReturn(Optional.empty());
 
         assertThrows(
@@ -181,7 +181,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveLancarIllegalArgumentExceptionAoConsultarCustomerComIdNull() {
+    void shouldThrowIllegalArgumentExceptionWhenRetrievingCustomerWithNullId() {
         assertThrows(
             IllegalArgumentException.class,
             () -> customerService.findById(null)
@@ -189,7 +189,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveConsultarCustomers() {
+    void shouldRetrieveCustomers() {
         List<Customer> customers = IntStream.range(0, 2)
             .mapToObj(i -> criarCustomer((long) i)).toList();
 
@@ -222,7 +222,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveLancarIllegalArgumentExceptionAoConsultarCustomersComPageableNull() {
+    void shouldThrowIllegalArgumentExceptionWhenRetrievingCustomersWithNullPageable() {
         assertThrows(
             IllegalArgumentException.class,
             () -> customerService.findAll(null)
@@ -230,7 +230,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveLancarIllegalArgumentExceptionAoAtualizarComIdNullPatch() {
+    void shouldThrowIllegalArgumentExceptionWhenPatchingWithNullId() {
         CustomerPatchRequest request = new CustomerPatchRequest(null, "Novo Nome", null);
 
         assertThrows(
@@ -242,7 +242,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveLancarIllegalArgumentExceptionAoAtualizarComRequestNullPatch() {
+    void shouldThrowIllegalArgumentExceptionWhenPatchingWithNullRequest() {
         assertThrows(
             IllegalArgumentException.class,
             () -> customerService.patch(1L, null)
@@ -252,7 +252,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveLancarCustomerNaoEncontradoExceptionAoAtualizarPatch() {
+    void shouldThrowCustomerNotFoundExceptionWhenPatching() {
         when(customerRepository.findById(99L))
             .thenReturn(Optional.empty());
 
@@ -265,7 +265,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveAtualizarTodosCamposPatch() {
+    void shouldUpdateAllFieldsOnPatch() {
         Customer existente = criarCustomer(1L);
 
         when(customerRepository.findById(1L))
@@ -298,7 +298,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveAtualizarApenasNomePatch() {
+    void shouldUpdateOnlyNameOnPatch() {
         Customer existente = criarCustomer(1L);
 
         when(customerRepository.findById(1L))
@@ -315,7 +315,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveManterValoresAntigosQuandoTodosCamposNulosAoAtualizar() {
+    void shouldKeepPreviousValuesWhenAllFieldsAreNullOnUpdate() {
         Customer existente = criarCustomer(1L);
 
         when(customerRepository.findById(1L))
@@ -331,7 +331,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void devePermitirAtualizarApenasComMesmoCpfDoProprioCustomerPatch() {
+    void shouldAllowUpdateWithSameCustomerCpfOnPatch() {
         Customer existente = criarCustomer(1L);
 
         when(customerRepository.findById(1L))
@@ -349,7 +349,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveLancarCpfJaCadastradoExceptionAoAtualizarPatch() {
+    void shouldThrowCpfAlreadyRegisteredExceptionWhenPatching() {
         Customer existente = criarCustomer(1L);
         when(customerRepository.findById(1L))
             .thenReturn(Optional.of(existente));
@@ -365,13 +365,13 @@ public class CustomerServiceTest {
             () -> customerService.patch(1L, request)
         );
 
-        // a exceção ocorre antes de qualquer alteração
+        // The exception occurs before any change
         assertEquals("11111111111", existente.getCpf());
         assertEquals("Felipe Antigo", existente.getName());
     }
 
     @Test
-    void deveAtualizarPut() {
+    void shouldUpdateWithPut() {
         Customer existente = criarCustomer(1L);
         CustomerRequest request = criarRequest();
 
@@ -398,7 +398,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveLancarIllegalArgumentExceptionAoAtualizarQuandoIdNullPut() {
+    void shouldThrowIllegalArgumentExceptionWhenPuttingWithNullId() {
         CustomerRequest request = criarRequest();
 
         assertThrows(
@@ -410,7 +410,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveLancarIllegalArgumentExceptionAoAtualizarQuandoRequestNullPut() {
+    void shouldThrowIllegalArgumentExceptionWhenPuttingWithNullRequest() {
         assertThrows(
             IllegalArgumentException.class,
             () -> customerService.put(1L, null)
@@ -420,7 +420,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveLancarCustomerNaoEncontradoExceptionAoAtualizarPut() {
+    void shouldThrowCustomerNotFoundExceptionWhenPutting() {
         when(customerRepository.findById(99L))
             .thenReturn(Optional.empty());
 
@@ -433,7 +433,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void devePermitirAtualizarApenasComMesmoCpfDoProprioCustomerPut() {
+    void shouldAllowUpdateWithSameCustomerCpfOnPut() {
         Customer existente = criarCustomer(1L);
 
         CustomerRequest request = new CustomerRequest(
@@ -445,8 +445,8 @@ public class CustomerServiceTest {
         when(customerRepository.findById(1L))
             .thenReturn(Optional.of(existente));
 
-        // o stub precisa ter o mesmo cpf passado na função a ser testada
-        // neste exemplo é customerService.put(1L, request);
+        // The stub must use the same CPF passed to the method under test;
+        // in this example it is customerService.put(1L, request).
         when(customerRepository.findByCpf(request.cpf()))
             .thenReturn(Optional.of(existente));
 
@@ -458,7 +458,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveLancarCpfJaCadastradoExceptionAoAtualizarPut() {
+    void shouldThrowCpfAlreadyRegisteredExceptionWhenPutting() {
         Customer existente = criarCustomer(1L);
         Customer outro = criarCustomer(2L);
 
@@ -480,7 +480,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveRemoverCustomer() {
+    void shouldDeleteCustomer() {
         Customer existente = criarCustomer(1L);
 
         when(customerRepository.findById(1L))
@@ -495,7 +495,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveLancarIllegalArgumentExceptionAoRemoverQuandoIdNull() {
+    void shouldThrowIllegalArgumentExceptionWhenDeletingWithNullId() {
         assertThrows(
             IllegalArgumentException.class,
             () -> customerService.delete(null)
@@ -505,7 +505,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveLancarCustomerNaoEncontradoExceptionAoRemover() {
+    void shouldThrowCustomerNotFoundExceptionWhenDeleting() {
         when(customerRepository.findById(99L))
             .thenReturn(Optional.empty());
 
@@ -521,9 +521,9 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveLancarCustomerPossuiSimulacoesExceptionAoRemover() {
+    void shouldThrowCustomerHaveSimulationsExceptionWhenDeleting() {
         Customer existente = criarCustomer(1L);
-        // Poderia ser new Simualacao() ao invés de mock(Simulacao.class)
+        // Could be new Simulation() instead of mock(Simulation.class)
         Page<Simulation> comSimulacao = new PageImpl<>(List.of(mock(Simulation.class)));
 
         when(customerRepository.findById(1L))
@@ -541,7 +541,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void deveCalcularNomesCustomersParaCidadeEstado() {
+    void shouldCalculateCustomerNamesForCityAndState() {
         var cli1 = Customer.builder()
             .name("Bruno Oliveira")
             .cpf("98765432100")

@@ -35,7 +35,7 @@ public class CustomerControllerTest {
     private CustomerService customerService;
 
     @Test
-    void deveListarCustomer() throws Exception {
+    void shouldRetrieveCustomer() throws Exception {
         CustomerResponse response = new CustomerResponse(
             "12345678908",
             "Felipe Ferreira",
@@ -62,7 +62,7 @@ public class CustomerControllerTest {
     }
 
     @Test
-    void deveRetornarNotFoundAoListarCustomer() throws Exception {
+    void shouldReturnNotFoundWhenRetrievingCustomer() throws Exception {
         when(customerService.findById(1L))
             .thenThrow(CustomerNotFoundException.class);
 
@@ -73,7 +73,7 @@ public class CustomerControllerTest {
     }
 
     @Test
-    void deveListarCustomers() throws Exception {
+    void shouldRetrieveCustomers() throws Exception {
         CustomerResponse response = new CustomerResponse(
             "12345678908",
             "Felipe Ferreira",
@@ -99,7 +99,7 @@ public class CustomerControllerTest {
     }
 
     @Test
-    void deveCadastrarCustomer() throws Exception {
+    void shouldCreateCustomer() throws Exception {
         CustomerResponse response = new CustomerResponse(
             "12345678908",
             "Felipe Ferreira",
@@ -142,7 +142,7 @@ public class CustomerControllerTest {
     }
 
     @Test
-    void deveRetornarConflictQuandoCpfJaExisteAoCadastrarCustomer() throws Exception {
+    void shouldReturnConflictWhenCpfAlreadyExistsOnCreate() throws Exception {
         CustomerRequest request = new CustomerRequest(
             "12345678908",
             "Felipe Ferreira",
@@ -170,7 +170,7 @@ public class CustomerControllerTest {
     }
 
     @Test
-    void deveAtualizarCustomerPatch() throws Exception {
+    void shouldUpdateCustomerWithPatch() throws Exception {
         CustomerResponse response = new CustomerResponse(
             "12345678908",
             "Felipe Teste",
@@ -205,7 +205,7 @@ public class CustomerControllerTest {
     }
 
     @Test
-    void deveRetornarNotFoundAoAtualizarCustomerPatch() throws Exception {
+    void shouldReturnNotFoundWhenPatchingCustomer() throws Exception {
         CustomerPatchRequest request = new CustomerPatchRequest(
             null,
             "Felipe Teste",
@@ -226,7 +226,7 @@ public class CustomerControllerTest {
     }
 
     @Test
-    void deveRetornarConflictAoAtualizarCustomerPatch() throws Exception {
+    void shouldReturnConflictWhenPatchingCustomer() throws Exception {
         CustomerPatchRequest request = new CustomerPatchRequest(
             null,
             "Felipe Teste",
@@ -247,7 +247,7 @@ public class CustomerControllerTest {
     }
 
     @Test
-    void deveAtualizarCustomerPut() throws Exception {
+    void shouldUpdateCustomerWithPut() throws Exception {
         CustomerResponse response = new CustomerResponse(
             "12345678908",
             "Felipe Ferreira",
@@ -289,7 +289,7 @@ public class CustomerControllerTest {
     }
 
     @Test
-    void deveRetornarNotFoundAoAtualizarCustomerPut() throws Exception {
+    void shouldReturnNotFoundWhenPuttingCustomer() throws Exception {
         CustomerRequest request = new CustomerRequest(
             "12345678908",
             "Felipe Ferreira",
@@ -317,7 +317,7 @@ public class CustomerControllerTest {
     }
 
     @Test
-    void deveRetornarConflictAoAtualizarCustomerPut() throws Exception {
+    void shouldReturnConflictWhenPuttingCustomer() throws Exception {
         CustomerRequest request = new CustomerRequest(
             "12345678908",
             "Felipe Ferreira",
@@ -345,7 +345,7 @@ public class CustomerControllerTest {
     }
 
     @Test
-    void deveDeletarCustomer() throws Exception {
+    void shouldDeleteCustomer() throws Exception {
         doNothing()
             .when(customerService).delete(1L);
 
@@ -356,7 +356,7 @@ public class CustomerControllerTest {
     }
 
     @Test
-    void deveRetornarConflictAoDeletarCustomer() throws Exception {
+    void shouldReturnConflictWhenDeletingCustomer() throws Exception {
         doThrow(CustomerHaveSimulationsException.class)
             .when(customerService).delete(1L);
 
@@ -367,7 +367,7 @@ public class CustomerControllerTest {
     }
 
     @Test
-    void deveRetornarNotFoundAoDeletarCustomer() throws Exception {
+    void shouldReturnNotFoundWhenDeletingCustomer() throws Exception {
         doThrow(CustomerNotFoundException.class)
             .when(customerService).delete(1L);
 

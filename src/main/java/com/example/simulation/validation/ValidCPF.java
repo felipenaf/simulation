@@ -14,7 +14,7 @@ import java.lang.annotation.*;
 })
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ValidCPF {
-    String message() default "CPF inválido";
+    String message() default "Invalid CPF";
 
     Class<?>[] groups() default {};
 

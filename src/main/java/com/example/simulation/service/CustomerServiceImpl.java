@@ -38,11 +38,11 @@ public class CustomerServiceImpl implements CustomerService {
     @Transactional
     public CustomerResponse save(CustomerRequest request) {
         if (request == null) {
-            throw new IllegalArgumentException("request não pode ser null");
+            throw new IllegalArgumentException("request cannot be null");
         }
 
         if (customerRepository.findByCpf(request.cpf()).isPresent()) {
-            throw new CpfAlreadyAssociatedException("CPF já cadastrado");
+            throw new CpfAlreadyAssociatedException("CPF already registered");
         }
 
         Address address = Address.builder()
@@ -72,12 +72,12 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public CustomerResponse findById(Long id) {
         if (id == null) {
-            throw new IllegalArgumentException("id não pode ser null");
+            throw new IllegalArgumentException("id cannot be null");
         }
 
         Customer customer = customerRepository.findById(id)
             .orElseThrow(() ->
-                new CustomerNotFoundException("Customer não encontrado: " + id)
+                new CustomerNotFoundException("Customer not found: " + id)
             );
 
         return CustomerResponse.from(customer);
@@ -86,7 +86,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public Page<CustomerResponse> findAll(Pageable pageable) {
         if (pageable == null) {
-            throw new IllegalArgumentException("pageable não pode ser null");
+            throw new IllegalArgumentException("pageable cannot be null");
         }
 
        return customerRepository
@@ -98,23 +98,23 @@ public class CustomerServiceImpl implements CustomerService {
     @Transactional
     public CustomerResponse patch(Long id, CustomerPatchRequest request) {
         if (id == null) {
-            throw new IllegalArgumentException("id não pode ser null");
+            throw new IllegalArgumentException("id cannot be null");
         }
 
         if (request == null) {
-            throw new IllegalArgumentException("request não pode ser null");
+            throw new IllegalArgumentException("request cannot be null");
         }
 
         Customer existingCustomer = customerRepository.findById(id)
             .orElseThrow(() ->
-                new CustomerNotFoundException("Customer não encontrado: " + id)
+                new CustomerNotFoundException("Customer not found: " + id)
             );
 
         if (request.cpf() != null) {
             customerRepository.findByCpf(request.cpf())
                 .filter(customer -> !customer.getId().equals(existingCustomer.getId()))
                 .ifPresent(customer -> {
-                    throw new CpfAlreadyAssociatedException("CPF já cadastrado");
+                    throw new CpfAlreadyAssociatedException("CPF already registered");
                 });
 
             existingCustomer.setCpf(request.cpf());
@@ -163,23 +163,23 @@ public class CustomerServiceImpl implements CustomerService {
     @Transactional
     public CustomerResponse put(Long id, CustomerRequest request) {
         if (id == null) {
-            throw new IllegalArgumentException("id não pode ser null");
+            throw new IllegalArgumentException("id cannot be null");
         }
 
         if (request == null) {
-            throw new IllegalArgumentException("request não pode ser null");
+            throw new IllegalArgumentException("request cannot be null");
         }
 
         Customer customerExistente = customerRepository.findById(id)
             .orElseThrow(() ->
-                new CustomerNotFoundException("Customer não encontrado: " + id)
+                new CustomerNotFoundException("Customer not found: " + id)
             );
 
         customerRepository.findByCpf(request.cpf())
-            // Quando o id é diferente ele mantém na lista
+            // When the id is different, keep it in the list
             .filter(customerCpf -> !customerCpf.getId().equals(customerExistente.getId()))
             .ifPresent(customerCpf -> {
-                throw new CpfAlreadyAssociatedException("CPF já cadastrado");
+                throw new CpfAlreadyAssociatedException("CPF already registered");
             });
 
         customerExistente.setCpf(request.cpf());
@@ -198,33 +198,29 @@ public class CustomerServiceImpl implements CustomerService {
     @Transactional
     public void delete(Long id) {
         if (id == null) {
-            throw new IllegalArgumentException("id não pode ser null");
+            throw new IllegalArgumentException("id cannot be null");
         }
 
         Customer customerExistente = customerRepository.findById(id)
             .orElseThrow(() ->
-                new CustomerNotFoundException("Customer não encontrado: " + id)
+                new CustomerNotFoundException("Customer not found: " + id)
             );
 
         if (!simulationRepository.findByCustomer(customerExistente, PageRequest.of(0, 1)).isEmpty()) {
-            throw new CustomerHaveSimulationsException("Customer não pode ser removido pois possui simulações associadas a ele");
+            throw new CustomerHaveSimulationsException("Customer cannot be removed because it has associated simulations");
         }
 
         customerRepository.delete(customerExistente);
     }
 
     /**
-     * TODO: Pass this to Repository
-     * Calcula uma lista com os nomes dos customers que moram em uma determinada city e estado.
+     * TODO: Move this to the repository.
+     * Calculates a list with the names of the customers who live in a given city and state.
      *
-     * @param customers lista dos customers usados
-    como base para o cálculo
-     * @param cidade city dos customers a serem
-    recuperados
-     * @param estado estado da city dos customers
-    a serem recuperados
-     * @return Lista com os nomes dos customers
-    da lista fornecida que moram na city e estado fornecida.
+     * @param customers customers used as the basis for the calculation
+     * @param cidade city of the customers to be retrieved
+     * @param estado state of the city of the customers to be retrieved
+     * @return a list with the names of the customers from the provided list who live in the given city and state
      */
     public List<String> calculaNomesCustomersParaCidadeEstado(
         List<Customer> customers,

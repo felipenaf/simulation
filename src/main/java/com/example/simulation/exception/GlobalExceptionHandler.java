@@ -31,14 +31,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<?> handleValidation(MethodArgumentTypeMismatchException e) {
         if (e.getRequiredType() == ExportFormat.class) {
-            String formatosPermitidos = Arrays.stream(ExportFormat.values())
+            String allowedFormats = Arrays.stream(ExportFormat.values())
                 .map(Enum::name)
                 .collect(Collectors.joining(", "));
 
             return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorResponse(
-                    "Formato inválido. Os formatos permitidos são: " + formatosPermitidos + "."
+                    "Invalid format. Allowed formats are: " + allowedFormats + "."
                 ));
         }
 
@@ -58,7 +58,7 @@ public class GlobalExceptionHandler {
     ) {
         List<String> messages = ex.getParameterValidationResults()
             .stream()
-            // flatMap transforma N listas em uma lista só
+            // flatMap flattens N lists into a single list
             .flatMap(result -> result.getResolvableErrors().stream())
             .map(MessageSourceResolvable::getDefaultMessage)
             .toList();
